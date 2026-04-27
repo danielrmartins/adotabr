@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADOTANTE
+  ONG
+  ADMIN
+}
+
+enum StatusOng {
+  PENDENTE
+  APROVADA
+  REJEITADA
+}
+
+enum ResultadoAdocao {
+  APROVADA
+  REPROVADA
+  DEVOLVIDA
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  senha     String
+  role      Role
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  adotante Adotante?
+  ong      Ong?
+}
+
+model Adotante {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id])
+  nomeCompleto    String
+  cpfHash         String   @unique
+  cpfMascarado    String
+  dataNascimento  DateTime
+  telefone        String
+  cidade          String
+  estado          String
+  tipoMoradia     String
+  temOutrosAnimais Boolean
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  adocoes    Adocao[]
+  consultas  ConsultaLog[]
+  sinalizacoes Sinalizacao[]
+}
+
+model Ong {
+  id        String    @id @default(cuid())
+  userId    String    @unique
+  user      User      @relation(fields: [userId], references: [id])
+  nome      String
+  cnpj      String    @unique
+  cidade    String
+  estado    String
+  telefone  String
+  status    StatusOng @default(PENDENTE)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  adocoes      Adocao[]
+  consultas    ConsultaLog[]
+  sinalizacoes Sinalizacao[]
+}
+
+model Adocao {
+  id          String          @id @default(cuid())
+  adotanteId  String
+  adotante    Adotante        @relation(fields: [adotanteId], references: [id])
+  ongId       String
+  ong         Ong             @relation(fields: [ongId], references: [id])
+  nomeAnimal  String
+  especie     String
+  resultado   ResultadoAdocao
+  observacoes String?
+  dataAdocao  DateTime
+  createdAt   DateTime        @default(now())
+
+  @@index([adotanteId])
+  @@index([ongId])
+}
+
+model ConsultaLog {
+  id         String   @id @default(cuid())
+  adotanteId String
+  adotante   Adotante @relation(fields: [adotanteId], references: [id])
+  ongId      String
+  ong        Ong      @relation(fields: [ongId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@index([adotanteId])
+}
+
+model Sinalizacao {
+  id         String   @id @default(cuid())
+  adotanteId String
+  adotante   Adotante @relation(fields: [adotanteId], references: [id])
+  ongId      String
+  ong        Ong      @relation(fields: [ongId], references: [id])
+  motivo     String
+  resolvida  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([adotanteId])
+}
