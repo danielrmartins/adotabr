@@ -1,16 +1,7 @@
-import { auth } from '@/auth'
-import { NextResponse } from 'next/server'
+import NextAuth from 'next-auth'
+import { authConfig } from '@/auth.config'
 
-const PUBLIC_ROUTES = ['/', '/login', '/cadastro']
-
-export default auth((req) => {
-  const isLoggedIn = !!req.auth
-  const isPublic = PUBLIC_ROUTES.includes(req.nextUrl.pathname)
-
-  if (!isLoggedIn && !isPublic) {
-    return NextResponse.redirect(new URL('/login', req.url))
-  }
-})
+export const { auth: middleware } = NextAuth(authConfig)
 
 export const config = {
   matcher: ['/((?!api/auth|_next/static|_next/image|favicon.ico).*)'],

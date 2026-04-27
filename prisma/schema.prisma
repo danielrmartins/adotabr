@@ -7,111 +7,111 @@ datasource db {
 }
 
 enum Role {
-  ADOTANTE
+  ADOPTER
   ONG
   ADMIN
 }
 
-enum StatusOng {
-  PENDENTE
-  APROVADA
-  REJEITADA
+enum OngStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
-enum ResultadoAdocao {
-  APROVADA
-  REPROVADA
-  DEVOLVIDA
+enum AdoptionResult {
+  APPROVED
+  REJECTED
+  RETURNED
 }
 
 model User {
-  id        String   @id @default(cuid())
+  id        String   @id @default(uuid())
   email     String   @unique
-  senha     String
+  password  String
   role      Role
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  adotante Adotante?
-  ong      Ong?
+  adopter Adopter?
+  ong     Ong?
 }
 
-model Adotante {
-  id              String   @id @default(cuid())
+model Adopter {
+  id              String   @id @default(uuid())
   userId          String   @unique
   user            User     @relation(fields: [userId], references: [id])
-  nomeCompleto    String
+  fullName        String
   cpfHash         String   @unique
-  cpfMascarado    String
-  dataNascimento  DateTime
-  telefone        String
-  cidade          String
-  estado          String
-  tipoMoradia     String
-  temOutrosAnimais Boolean
+  cpfMasked       String
+  birthDate       DateTime
+  phone           String
+  city            String
+  state           String
+  housingType     String
+  hasOtherPets    Boolean
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  adocoes    Adocao[]
-  consultas  ConsultaLog[]
-  sinalizacoes Sinalizacao[]
+  adoptions    Adoption[]
+  queryLogs    QueryLog[]
+  reports      Report[]
 }
 
 model Ong {
-  id        String    @id @default(cuid())
+  id        String    @id @default(uuid())
   userId    String    @unique
   user      User      @relation(fields: [userId], references: [id])
-  nome      String
+  name      String
   cnpj      String    @unique
-  cidade    String
-  estado    String
-  telefone  String
-  status    StatusOng @default(PENDENTE)
+  city      String
+  state     String
+  phone     String
+  status    OngStatus @default(PENDING)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 
-  adocoes      Adocao[]
-  consultas    ConsultaLog[]
-  sinalizacoes Sinalizacao[]
+  adoptions Adoption[]
+  queryLogs QueryLog[]
+  reports   Report[]
 }
 
-model Adocao {
-  id          String          @id @default(cuid())
-  adotanteId  String
-  adotante    Adotante        @relation(fields: [adotanteId], references: [id])
+model Adoption {
+  id          String         @id @default(uuid())
+  adopterId   String
+  adopter     Adopter        @relation(fields: [adopterId], references: [id])
   ongId       String
-  ong         Ong             @relation(fields: [ongId], references: [id])
-  nomeAnimal  String
-  especie     String
-  resultado   ResultadoAdocao
-  observacoes String?
-  dataAdocao  DateTime
-  createdAt   DateTime        @default(now())
+  ong         Ong            @relation(fields: [ongId], references: [id])
+  animalName  String
+  species     String
+  result      AdoptionResult
+  notes       String?
+  adoptedAt   DateTime
+  createdAt   DateTime       @default(now())
 
-  @@index([adotanteId])
+  @@index([adopterId])
   @@index([ongId])
 }
 
-model ConsultaLog {
-  id         String   @id @default(cuid())
-  adotanteId String
-  adotante   Adotante @relation(fields: [adotanteId], references: [id])
-  ongId      String
-  ong        Ong      @relation(fields: [ongId], references: [id])
-  createdAt  DateTime @default(now())
+model QueryLog {
+  id        String   @id @default(uuid())
+  adopterId String
+  adopter   Adopter  @relation(fields: [adopterId], references: [id])
+  ongId     String
+  ong       Ong      @relation(fields: [ongId], references: [id])
+  createdAt DateTime @default(now())
 
-  @@index([adotanteId])
+  @@index([adopterId])
 }
 
-model Sinalizacao {
-  id         String   @id @default(cuid())
-  adotanteId String
-  adotante   Adotante @relation(fields: [adotanteId], references: [id])
-  ongId      String
-  ong        Ong      @relation(fields: [ongId], references: [id])
-  motivo     String
-  resolvida  Boolean  @default(false)
-  createdAt  DateTime @default(now())
+model Report {
+  id        String   @id @default(uuid())
+  adopterId String
+  adopter   Adopter  @relation(fields: [adopterId], references: [id])
+  ongId     String
+  ong       Ong      @relation(fields: [ongId], references: [id])
+  reason    String
+  resolved  Boolean  @default(false)
+  createdAt DateTime @default(now())
 
-  @@index([adotanteId])
+  @@index([adopterId])
 }
