@@ -8,20 +8,32 @@ datasource db {
 
 enum Role {
   ADOPTER
-  ONG
+  PROTECTOR
   ADMIN
 }
 
-enum OngStatus {
+enum ProtectorType {
+  INDEPENDENT
+  ONG
+}
+
+enum ProtectorStatus {
   PENDING
   APPROVED
   REJECTED
 }
 
-enum AdoptionResult {
-  APPROVED
-  REJECTED
+enum AdoptionStatus {
+  ACTIVE
   RETURNED
+  DECEASED
+  TRANSFERRED
+}
+
+enum AdoptionRating {
+  POSITIVE
+  NEUTRAL
+  NEGATIVE
 }
 
 model User {
@@ -32,43 +44,48 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  adopter Adopter?
-  ong     Ong?
+  adopter   Adopter?
+  protector Protector?
 }
 
 model Adopter {
-  id              String   @id @default(uuid())
-  userId          String   @unique
-  user            User     @relation(fields: [userId], references: [id])
-  fullName        String
-  cpfHash         String   @unique
-  cpfMasked       String
-  birthDate       DateTime
-  phone           String
-  city            String
-  state           String
-  housingType     String
-  hasOtherPets    Boolean
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id           String   @id @default(uuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id])
+  fullName     String
+  cpfHash      String   @unique
+  cpfMasked    String
+  birthDate    DateTime
+  phone        String
+  city         String
+  state        String
+  housingType  String
+  hasOtherPets Boolean
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  adoptions    Adoption[]
-  queryLogs    QueryLog[]
-  reports      Report[]
+  adoptions Adoption[]
+  queryLogs QueryLog[]
+  reports   Report[]
 }
 
-model Ong {
-  id        String    @id @default(uuid())
-  userId    String    @unique
-  user      User      @relation(fields: [userId], references: [id])
-  name      String
-  cnpj      String    @unique
-  city      String
-  state     String
-  phone     String
-  status    OngStatus @default(PENDING)
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+model Protector {
+  id              String          @id @default(uuid())
+  userId          String          @unique
+  user            User            @relation(fields: [userId], references: [id])
+  type            ProtectorType
+  displayName     String
+  responsibleName String?
+  cpfHash         String?         @unique
+  cpfMasked       String?
+  cnpj            String?         @unique
+  city            String
+  state           String
+  phone           String
+  instagram       String?
+  status          ProtectorStatus @default(PENDING)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
 
   adoptions Adoption[]
   queryLogs QueryLog[]
@@ -76,42 +93,44 @@ model Ong {
 }
 
 model Adoption {
-  id          String         @id @default(uuid())
-  adopterId   String
-  adopter     Adopter        @relation(fields: [adopterId], references: [id])
-  ongId       String
-  ong         Ong            @relation(fields: [ongId], references: [id])
-  animalName  String
-  species     String
-  result      AdoptionResult
-  notes       String?
-  adoptedAt   DateTime
-  createdAt   DateTime       @default(now())
+  id           String         @id @default(uuid())
+  adopterId    String
+  adopter      Adopter        @relation(fields: [adopterId], references: [id])
+  protectorId  String
+  protector    Protector      @relation(fields: [protectorId], references: [id])
+  animalName   String
+  species      String
+  adoptedAt    DateTime
+  status       AdoptionStatus @default(ACTIVE)
+  returnReason String?
+  rating       AdoptionRating
+  notes        String?
+  createdAt    DateTime       @default(now())
 
   @@index([adopterId])
-  @@index([ongId])
+  @@index([protectorId])
 }
 
 model QueryLog {
-  id        String   @id @default(uuid())
-  adopterId String
-  adopter   Adopter  @relation(fields: [adopterId], references: [id])
-  ongId     String
-  ong       Ong      @relation(fields: [ongId], references: [id])
-  createdAt DateTime @default(now())
+  id          String    @id @default(uuid())
+  adopterId   String
+  adopter     Adopter   @relation(fields: [adopterId], references: [id])
+  protectorId String
+  protector   Protector @relation(fields: [protectorId], references: [id])
+  createdAt   DateTime  @default(now())
 
   @@index([adopterId])
 }
 
 model Report {
-  id        String   @id @default(uuid())
-  adopterId String
-  adopter   Adopter  @relation(fields: [adopterId], references: [id])
-  ongId     String
-  ong       Ong      @relation(fields: [ongId], references: [id])
-  reason    String
-  resolved  Boolean  @default(false)
-  createdAt DateTime @default(now())
+  id          String    @id @default(uuid())
+  adopterId   String
+  adopter     Adopter   @relation(fields: [adopterId], references: [id])
+  protectorId String
+  protector   Protector @relation(fields: [protectorId], references: [id])
+  reason      String
+  resolved    Boolean   @default(false)
+  createdAt   DateTime  @default(now())
 
   @@index([adopterId])
 }

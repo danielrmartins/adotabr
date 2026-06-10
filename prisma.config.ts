@@ -6,4 +6,7 @@ export default defineConfig({
   migrations: {
     path: "prisma/migrations",
   },
+  datasource: {
+    url: process.env.DATABASE_URL?.split("?")[0] + "?sslmode=no-verify",
+  },
 });
