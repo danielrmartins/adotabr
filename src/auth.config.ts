@@ -7,7 +7,7 @@ export const authConfig: NextAuthConfig = {
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user
-      const PUBLIC_ROUTES = ['/', '/login', '/cadastro']
+      const PUBLIC_ROUTES = ['/', '/login', '/cadastro', '/protetor/cadastro']
       const isPublic = PUBLIC_ROUTES.includes(nextUrl.pathname)
 
       if (!isLoggedIn && !isPublic) return false

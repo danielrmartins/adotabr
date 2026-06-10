@@ -9,6 +9,7 @@ export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const justRegistered = searchParams.get("registered") === "true";
+  const pendingApproval = searchParams.get("pending") === "true";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -45,9 +46,15 @@ export default function LoginPage() {
           <p className="text-gray-500 text-sm mt-1">Entre na sua conta</p>
         </div>
 
-        {justRegistered && (
+        {justRegistered && !pendingApproval && (
           <p className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-lg px-4 py-2.5 mb-4 text-center">
             Conta criada com sucesso! Faça login para continuar.
+          </p>
+        )}
+
+        {justRegistered && pendingApproval && (
+          <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-4 py-2.5 mb-4 text-center">
+            Conta ONG criada! Aguarde a aprovação pela equipe AdotaBR antes de acessar.
           </p>
         )}
 
